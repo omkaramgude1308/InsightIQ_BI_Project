@@ -1,0 +1,17 @@
+category,product,stock,reorder_level,supplier_score
+Electronics,Laptop,333,75,3.52
+Electronics,Headphones,319,81,4.56
+Electronics,Smartwatch,202,36,4.43
+Electronics,Camera,345,79,4.8
+Fashion,Sneakers,341,70,4.51
+Fashion,Jacket,125,56,4.53
+Fashion,Backpack,119,58,4.05
+Fashion,Sunglasses,30,66,4.31
+Home,Coffee Maker,262,52,4.19
+Home,Desk Lamp,144,84,3.73
+Home,Air Purifier,248,45,3.96
+Home,Chair,114,88,4.78
+Beauty,Skincare Kit,166,52,4.36
+Beauty,Perfume,252,89,4.44
+Beauty,Hair Dryer,238,69,4.43
+Beauty,Makeup Set,104,60,4.14

@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InsightIQ BI Dashboard - Preview</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f2f6;
+            color: #262730;
+        }
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+        .sidebar {
+            width: 250px;
+            background: #262730;
+            padding: 20px;
+            color: white;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            overflow-y: auto;
+        }
+        .sidebar h2 {
+            margin-bottom: 20px;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        .filter-group {
+            margin-bottom: 20px;
+        }
+        .filter-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .filter-group select,
+        .filter-group input {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 8px;
+            border: 1px solid #444;
+            background: #3c3f47;
+            color: white;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+        .checkbox-item input {
+            margin-right: 8px;
+            width: auto;
+        }
+        main {
+            flex: 1;
+            overflow-y: auto;
+            padding: 30px;
+        }
+        .header {
+            margin-bottom: 30px;
+        }
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 8px;
+            color: #0d1117;
+        }
+        .header p {
+            color: #666;
+            font-size: 14px;
+        }
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        .kpi-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .kpi-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #666;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+        .kpi-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #0d1117;
+        }
+        .divider {
+            height: 1px;
+            background: #e0e0e0;
+            margin: 20px 0;
+        }
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin: 25px 0 15px 0;
+            color: #0d1117;
+        }
+        .chart-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .chart-container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        .chart-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #0d1117;
+        }
+        .insight-box {
+            background: #e8f4f8;
+            border-left: 4px solid #0891b2;
+            padding: 15px;
+            margin-bottom: 12px;
+            border-radius: 4px;
+            font-size: 13px;
+            line-height: 1.5;
+            color: #0d1117;
+        }
+        .button {
+            background: #0891b2;
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            margin-top: 20px;
+        }
+        .button:hover {
+            background: #0e7490;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        table th {
+            background: #f5f5f5;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 1px solid #ddd;
+        }
+        table td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+        }
+        .status-healthy {
+            color: #16a34a;
+            font-weight: 600;
+        }
+        .status-low {
+            color: #dc2626;
+            font-weight: 600;
+        }
+        .alert-box {
+            background: #fff7ed;
+            border-left: 4px solid #f97316;
+            padding: 15px;
+            margin-bottom: 12px;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+        @media (max-width: 1200px) {
+            .kpi-row {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            .chart-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <h2>Filters</h2>
+            <div class="filter-group">
+                <label>Region</label>
+                <div class="checkbox-item">
+                    <input type="checkbox" checked> <span>Northeast</span>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" checked> <span>Southeast</span>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" checked> <span>Midwest</span>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" checked> <span>West</span>
+                </div>
+            </div>
+            <div class="filter-group">
+                <label>Category</label>
+                <div class="checkbox-item">
+                    <input type="checkbox" checked> <span>Electronics</span>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" checked> <span>Home & Garden</span>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" checked> <span>Apparel</span>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" checked> <span>Sports</span>
+                </div>
+            </div>
+            <div class="filter-group">
+                <label>Channel</label>
+                <div class="checkbox-item">
+                    <input type="checkbox" checked> <span>Online</span>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" checked> <span>Retail</span>
+                </div>
+            </div>
+            <div class="filter-group">
+                <label>Date Range</label>
+                <input type="date" value="2024-01-01">
+                <input type="date" value="2024-12-31">
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <main>
+            <div class="header">
+                <h1>InsightIQ — Retail Business Intelligence & Data Analytics Platform</h1>
+                <p>Executive KPIs, sales analytics, customer segmentation, inventory alerts, and revenue forecasting.</p>
+            </div>
+
+            <!-- KPI Cards -->
+            <div class="kpi-row">
+                <div class="kpi-card">
+                    <div class="kpi-label">Revenue</div>
+                    <div class="kpi-value">$2,847,392</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Profit</div>
+                    <div class="kpi-value">$856,218</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Orders</div>
+                    <div class="kpi-value">13,247</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Customers</div>
+                    <div class="kpi-value">4,892</div>
+                </div>
+                <div class="kpi-card">
+                    <div class="kpi-label">Margin</div>
+                    <div class="kpi-value">30.1%</div>
+                </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <!-- Charts Row 1 -->
+            <div class="chart-row">
+                <div class="chart-container">
+                    <div class="chart-title">Monthly Revenue Trend</div>
+                    <div id="revenueChart" style="width:100%;height:300px;"></div>
+                </div>
+                <div class="chart-container">
+                    <div class="chart-title">Profit by Region</div>
+                    <div id="regionChart" style="width:100%;height:300px;"></div>
+                </div>
+            </div>
+
+            <!-- Charts Row 2 -->
+            <div class="chart-row">
+                <div class="chart-container">
+                    <div class="chart-title">Revenue by Category</div>
+                    <div id="categoryChart" style="width:100%;height:300px;"></div>
+                </div>
+                <div class="chart-container">
+                    <div class="chart-title">Top Products</div>
+                    <table>
+                        <tr>
+                            <th>Product</th>
+                            <th>Revenue</th>
+                            <th>Units</th>
+                        </tr>
+                        <tr>
+                            <td>Wireless Headphones Pro</td>
+                            <td>$285,640</td>
+                            <td>1,842</td>
+                        </tr>
+                        <tr>
+                            <td>Smart Watch Series 5</td>
+                            <td>$234,892</td>
+                            <td>1,156</td>
+                        </tr>
+                        <tr>
+                            <td>Bluetooth Speaker Max</td>
+                            <td>$198,547</td>
+                            <td>942</td>
+                        </tr>
+                        <tr>
+                            <td>USB-C Hub Ultra</td>
+                            <td>$167,234</td>
+                            <td>2,847</td>
+                        </tr>
+                        <tr>
+                            <td>Webcam 4K Studio</td>
+                            <td>$142,856</td>
+                            <td>658</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <!-- AI-Style Insights -->
+            <div class="section-title">AI-Style Business Insights</div>
+            <div class="insight-box">
+                <strong>Revenue Performance:</strong> Your total revenue stands at $2,847,392 with a healthy profit margin of 30.1%, generating $856,218 in profit. This represents a solid performance across 13,247 orders.
+            </div>
+            <div class="insight-box">
+                <strong>Regional Strength:</strong> The West region leads profitability at $289,547, followed by Northeast at $264,893. Consider focusing marketing efforts on underperforming regions to balance revenue distribution.
+            </div>
+            <div class="insight-box">
+                <strong>Customer Insights:</strong> You're serving 4,892 unique customers with an average order value of $215. VIP customers (top 10%) represent 35% of total revenue, highlighting the importance of retention strategies.
+            </div>
+            <div class="insight-box">
+                <strong>Category Performance:</strong> Electronics leads with $1,198,340 in revenue (42% of total), while Home & Garden represents $847,230 (30%). Apparel and Sports show growth potential with targeted promotions.
+            </div>
+
+            <!-- Revenue Forecast -->
+            <div class="section-title">Revenue Forecast (Next 3 Months)</div>
+            <div class="chart-container" style="margin-bottom: 30px;">
+                <table>
+                    <tr>
+                        <th>Month</th>
+                        <th>Forecasted Revenue</th>
+                        <th>Confidence</th>
+                    </tr>
+                    <tr>
+                        <td>January 2025</td>
+                        <td>$952,840</td>
+                        <td>94%</td>
+                    </tr>
+                    <tr>
+                        <td>February 2025</td>
+                        <td>$987,340</td>
+                        <td>91%</td>
+                    </tr>
+                    <tr>
+                        <td>March 2025</td>
+                        <td>$1,024,560</td>
+                        <td>87%</td>
+                    </tr>
+                </table>
+                <div id="forecastChart" style="width:100%;height:300px;margin-top:20px;"></div>
+            </div>
+
+            <!-- Customer Segmentation -->
+            <div class="section-title">Customer Segmentation</div>
+            <div class="chart-container" style="margin-bottom: 30px;">
+                <div id="segmentChart" style="width:100%;height:300px;"></div>
+            </div>
+
+            <!-- Inventory Alerts -->
+            <div class="section-title">Inventory Alerts</div>
+            <div class="alert-box">
+                <strong>⚠️ Critical:</strong> 3 products below reorder level. Immediate restocking recommended.
+            </div>
+            <div class="chart-container" style="margin-bottom: 30px;">
+                <table>
+                    <tr>
+                        <th>Product</th>
+                        <th>Current Stock</th>
+                        <th>Reorder Level</th>
+                        <th>Status</th>
+                    </tr>
+                    <tr>
+                        <td>Wireless Mouse Elite</td>
+                        <td>12</td>
+                        <td>50</td>
+                        <td><span class="status-low">Low Stock</span></td>
+                    </tr>
+                    <tr>
+                        <td>USB Cable 2M (Pack of 5)</td>
+                        <td>24</td>
+                        <td>100</td>
+                        <td><span class="status-low">Low Stock</span></td>
+                    </tr>
+                    <tr>
+                        <td>Screen Protector Glass</td>
+                        <td>8</td>
+                        <td>30</td>
+                        <td><span class="status-low">Low Stock</span></td>
+                    </tr>
+                    <tr>
+                        <td>Laptop Stand Aluminum</td>
+                        <td>287</td>
+                        <td>100</td>
+                        <td><span class="status-healthy">Healthy</span></td>
+                    </tr>
+                    <tr>
+                        <td>Mechanical Keyboard RGB</td>
+                        <td>156</td>
+                        <td>80</td>
+                        <td><span class="status-healthy">Healthy</span></td>
+                    </tr>
+                </table>
+            </div>
+
+            <!-- Export Report Button -->
+            <button class="button">Generate Excel Executive Report</button>
+        </main>
+    </div>
+
+    <script>
+        // Monthly Revenue Trend
+        const revenueData = [{
+            x: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+            y: [845230, 892340, 756890, 923450, 987340, 1024560, 945670, 876340, 945230, 1087340, 1156890, 945670],
+            type: 'scatter',
+            mode: 'lines+markers',
+            line: {color: '#0891b2', width: 3},
+            marker: {size: 8}
+        }];
+        Plotly.newPlot('revenueChart', revenueData, {
+            margin: {l: 50, r: 20, t: 20, b: 40},
+            xaxis: {showgrid: false},
+            yaxis: {showgrid: true},
+            plot_bgcolor: '#fafafa',
+            paper_bgcolor: 'rgba(0,0,0,0)'
+        }, {responsive: true});
+
+        // Profit by Region
+        const regionData = [{
+            x: ['West', 'Northeast', 'Southeast', 'Midwest'],
+            y: [289547, 264893, 198234, 103544],
+            type: 'bar',
+            marker: {color: ['#0891b2', '#06b6d4', '#0ea5e9', '#38bdf8']}
+        }];
+        Plotly.newPlot('regionChart', regionData, {
+            margin: {l: 50, r: 20, t: 20, b: 40},
+            xaxis: {showgrid: false},
+            yaxis: {showgrid: true},
+            plot_bgcolor: '#fafafa',
+            paper_bgcolor: 'rgba(0,0,0,0)'
+        }, {responsive: true});
+
+        // Revenue by Category (Pie Chart)
+        const categoryData = [{
+            labels: ['Electronics', 'Home & Garden', 'Apparel', 'Sports'],
+            values: [1198340, 847230, 542890, 258932],
+            type: 'pie',
+            marker: {colors: ['#0891b2', '#06b6d4', '#0ea5e9', '#38bdf8']}
+        }];
+        Plotly.newPlot('categoryChart', categoryData, {
+            margin: {l: 20, r: 20, t: 20, b: 20},
+            paper_bgcolor: 'rgba(0,0,0,0)'
+        }, {responsive: true});
+
+        // Revenue Forecast
+        const forecastData = [
+            {
+                x: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan (F)', 'Feb (F)', 'Mar (F)'],
+                y: [845230, 892340, 756890, 923450, 987340, 1024560, 945670, 876340, 945230, 1087340, 1156890, 945670, 952840, 987340, 1024560],
+                type: 'scatter',
+                mode: 'lines',
+                name: 'Revenue',
+                line: {color: '#0891b2', width: 3}
+            }
+        ];
+        Plotly.newPlot('forecastChart', forecastData, {
+            margin: {l: 50, r: 20, t: 20, b: 40},
+            xaxis: {showgrid: false},
+            yaxis: {showgrid: true},
+            plot_bgcolor: '#fafafa',
+            paper_bgcolor: 'rgba(0,0,0,0)'
+        }, {responsive: true});
+
+        // Customer Segmentation
+        const segmentData = [{
+            x: ['Low', 'Medium', 'High', 'VIP'],
+            y: [1247, 1856, 1342, 447],
+            type: 'bar',
+            marker: {color: ['#ef4444', '#f97316', '#eab308', '#22c55e']}
+        }];
+        Plotly.newPlot('segmentChart', segmentData, {
+            margin: {l: 50, r: 20, t: 20, b: 40},
+            xaxis: {showgrid: false},
+            yaxis: {showgrid: true},
+            plot_bgcolor: '#fafafa',
+            paper_bgcolor: 'rgba(0,0,0,0)'
+        }, {responsive: true});
+    </script>
+</body>
+</html>
